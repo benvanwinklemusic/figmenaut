@@ -117,9 +117,15 @@
     z-index: 11;
   }
   #rideExit:hover { color: #fff; }
+
+  /* cone extension: continues the eye's light cone past the artwork to a margin */
+  #cone { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  #stage { position: relative; z-index: 1; }
+  @media (max-width: 720px) { #cone { display: none; } }
 </style>
 </head>
 <body>
+<svg id="cone" aria-hidden="true"><line id="coneU"/><line id="coneL"/></svg>
 <div id="stage">
   <h1>Figmenaut</h1>
   <div class="art-wrap">
@@ -256,6 +262,34 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && ride.classList.contains('on')) endRide();
   });
+
+  // Extend the light cone past the artwork's left edge to a proportional margin.
+  // Cone geometry measured from the drawing (1184x1739): eye apex at fractions
+  // (0.5904, 0.3241); line slopes 0.4513 (upper) and -0.1714 (lower).
+  var CONE_MARGIN_VW = 4; // stop this many vw short of the screen's left edge
+  function drawCone() {
+    var cone = document.getElementById('cone');
+    if (!cone || window.innerWidth <= 720) return;
+    var img = document.querySelector('img.art');
+    var r = img.getBoundingClientRect();
+    if (!r.width) return;
+    var eyeX = r.left + r.width * 0.5904;
+    var eyeY = r.top + r.height * 0.3241;
+    var marginX = window.innerWidth * CONE_MARGIN_VW / 100;
+    var lines = [[document.getElementById('coneU'), 0.4513], [document.getElementById('coneL'), -0.1714]];
+    lines.forEach(function (pair) {
+      var el = pair[0], m = pair[1];
+      el.setAttribute('x1', r.left);
+      el.setAttribute('y1', eyeY + m * (r.left - eyeX));
+      el.setAttribute('x2', marginX);
+      el.setAttribute('y2', eyeY + m * (marginX - eyeX));
+      el.setAttribute('stroke', '#000');
+      el.setAttribute('stroke-width', '2.5');
+    });
+  }
+  window.addEventListener('resize', drawCone);
+  window.addEventListener('load', drawCone);
+  drawCone();
 </script>
 </body>
 </html>
