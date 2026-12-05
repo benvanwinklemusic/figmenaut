@@ -8,15 +8,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Megrim&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #fff; }
-  body {
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  #stage {
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: clamp(1rem, 4vw, 4rem);
     padding: 2rem;
     box-sizing: border-box;
+    transition: transform 1.4s cubic-bezier(.6,0,.8,.4), opacity 1.4s ease;
+    transform-origin: var(--ox, 50%) var(--oy, 50%);
   }
+  #stage.zooming { transform: scale(9); opacity: 0; }
   h1 {
     font-family: 'Megrim', cursive;
     font-weight: 400;
@@ -26,21 +30,52 @@
     /* lift the word into the path of the eye's vision cone */
     transform: translateY(-14vh);
   }
+  .art-wrap { position: relative; }
   img.art {
     height: min(84vh, 900px);
     width: auto;
     max-width: 55vw;
     display: block;
   }
+  /* the secret: the eye is a hidden button, nothing on the page hints at it */
+  .eye {
+    position: absolute;
+    left: 52%;
+    top: 30%;
+    width: 8%;
+    height: 5%;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .eye:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
   @media (max-width: 720px) {
-    body { flex-direction: column; }
+    #stage { flex-direction: column; }
     h1 { transform: none; order: 2; }
-    img.art { order: 1; max-width: 88vw; height: auto; }
+    .art-wrap { order: 1; }
+    img.art { max-width: 88vw; height: auto; }
   }
 </style>
 </head>
 <body>
-<h1>Figmenaut</h1>
-<img class="art" src="figmenaut-cello.svg" alt="Line drawing of a cellist whose gaze beams outward">
+<div id="stage">
+  <h1>Figmenaut</h1>
+  <div class="art-wrap">
+    <img class="art" src="figmenaut-cello.svg" alt="Line drawing of a cellist whose gaze beams outward">
+    <button class="eye" id="eyeBtn" aria-label="Enter"></button>
+  </div>
+</div>
+<script>
+  document.getElementById('eyeBtn').addEventListener('click', function () {
+    var btn = this;
+    var r = btn.getBoundingClientRect();
+    var stage = document.getElementById('stage');
+    stage.style.setProperty('--ox', (r.left + r.width / 2) + 'px');
+    stage.style.setProperty('--oy', (r.top + r.height / 2) + 'px');
+    stage.classList.add('zooming');
+    setTimeout(function () { window.location.href = 'demos.html'; }, 1300);
+  });
+</script>
 </body>
 </html>
