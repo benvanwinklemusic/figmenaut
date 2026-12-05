@@ -206,6 +206,12 @@
     showTrack(next);
   }
 
+  function prevTrack() {
+    var prev = (current - 1 + TRACKS.length) % TRACKS.length;
+    if (hintEl) { hintEl.style.opacity = '0'; }
+    showTrack(prev);
+  }
+
   function startRide() {
     ride.classList.add('on');
     showTrack(0);
@@ -236,7 +242,12 @@
 
   ride.addEventListener('click', function (e) {
     if (e.target.id === 'rideExit') return;
-    nextTrack();
+    // desktop (mouse/trackpad): leftmost quarter of the screen goes back
+    if (window.matchMedia('(pointer: fine)').matches && e.clientX < window.innerWidth / 4) {
+      prevTrack();
+    } else {
+      nextTrack();
+    }
   });
   document.getElementById('rideExit').addEventListener('click', function (e) {
     e.stopPropagation();
